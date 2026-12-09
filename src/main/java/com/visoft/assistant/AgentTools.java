@@ -11,7 +11,7 @@ import java.util.Map;
 public final class AgentTools {
     private AgentTools() {}
 
-    private static final List<String> ITEM_TYPES =
+    public static final List<String> ITEM_TYPES =
             List.of("inspection", "defect", "checklist", "work_stage", "document");
 
     public static List<BetaTool> definitions() {

@@ -82,12 +82,13 @@ public final class SupportAgent {
                 .build())
             .inputTokens();
 
-        // Worst case for the input is the full price (no cache hit); the real charge is settled below.
-        long maxTokens = Math.min(MAX_ANSWER_TOKENS, (budget.remaining(userId) - inputTokens) / 5);
+        // Worst case for the input: all of it written to the cache (1.25 x). The real charge is settled below.
+        long inputWorstCase = (long) Math.ceil(1.25 * inputTokens);
+        long maxTokens = Math.min(MAX_ANSWER_TOKENS, (budget.remaining(userId) - inputWorstCase) / 5);
         if (maxTokens < MIN_USEFUL_TOKENS) {
             throw new TokenBudget.BudgetExceededException("Token limit for this period is used up");
         }
-        String reservation = budget.reserve(userId, inputTokens + 5 * maxTokens);
+        TokenBudget.Reservation reservation = budget.reserve(userId, inputWorstCase + 5 * maxTokens);
 
         try {
             BetaMessage response = client.beta().messages().create(MessageCreateParams.builder()
